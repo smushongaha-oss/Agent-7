@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Web Search Agent</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent2: #22c55e;
+      --border: #334155;
+      --shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #0f172a, #111827);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .search-box {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 260px;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-weight: 700;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #00111a;
+    }
+
+    .btn-secondary {
+      background: var(--accent2);
+      color: #04110a;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .top-answer {
+      background: linear-gradient(180deg, #172554, #0f172a);
+      border: 1px solid #1d4ed8;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .top-answer h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .top-answer p {
+      margin: 8px 0;
+      line-height: 1.6;
+    }
+
+    .section {
+      margin-top: 24px;
+    }
+
+    .section h2 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(31, 41, 55, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .card p {
+      margin: 0 0 10px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .source {
+      display: inline-block;
+      background: #0b1220;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    a {
+      color: #7dd3fc;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading .spinner {
+      display: inline-block;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      margin-right: 6px;
+      margin-top: 6px;
+      color: #cbd5e1;
+      background: #0b1220;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>AI Web Search Agent</h1>
+      <p>Search the web, Wikipedia, and instant answers in one simple GitHub Pages app.</p>
+    </div>
+
+    <div class="search-box">
+      <div class="row">
+        <input id="query" type="text" placeholder="Ask anything... for example: best Python AI agents" />
+        <button id="searchBtn" class="btn-primary">
+          <span class="spinner"></span>
+          Search
+        </button>
+        <button id="clearBtn" class="btn-secondary">Clear</button>
+      </div>
+      <div id="status" class="status">Ready.</div>
+    </div>
+
+    <div id="topAnswer" class="top-answer" style="display:none;"></div>
+
+    <div class="section">
+      <h2>Wikipedia Results</h2>
+      <div id="wikiResults" class="grid"></div>
+    </div>
+
+    <div class="section">
+      <h2>DuckDuckGo Instant Answers</h2>
+      <div id="ddgResults" class="grid"></div>
+    </div>
+
+    <div class="footer">
+      Built for GitHub Pages • No backend required
+    </div>
+  </div>
+
+  <script>
+    const queryInput = document.getElementById("query");
+    const searchBtn = document.getElementById("searchBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusEl = document.getElementById("status");
+    const topAnswerEl = document.getElementById("topAnswer");
+    const wikiResultsEl = document.getElementById("wikiResults");
+    const ddgResultsEl = document.getElementById("ddgResults");
+
+    function setLoading(isLoading) {
+      if (isLoading) {
+        searchBtn.classList.add("loading");
+        searchBtn.disabled = true;
+        statusEl.textContent = "Searching...";
+      } else {
+        searchBtn.classList.remove("loading");
+        searchBtn.disabled = false;
+      }
+    }
+
+    function clearResults() {
+      topAnswerEl.style.display = "none";
+      topAnswerEl.innerHTML = "";
+      wikiResultsEl.innerHTML = "";
+      ddgResultsEl.innerHTML = "";
+      statusEl.textContent = "Ready.";
+    }
+
+    function escapeText(text) {
+      return (text || "").toString();
+    }
+
+    function createCard({ title, description, url, source, meta }) {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const sourceBadge = document.createElement("div");
+      sourceBadge.className = "source";
+      sourceBadge.textContent = source || "Result";
+
+      const h3 = document.createElement("h3");
+      const link = document.createElement("a");
+      link.href = url || "#";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = title || "Untitled";
+      h3.appendChild(link);
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "meta";
+      metaEl.textContent = meta || "";
+
+      const p = document.createElement("p");
+      p.textContent = description || "";
+
+      card.appendChild(sourceBadge);
+      card.appendChild(h3);
+      if (meta) card.appendChild(metaEl);
+      if (description) card.appendChild(p);
+
+      return card;
+    }
+
+    function renderTopAnswer(title, text, url, source) {
+      if (!text) return;
+
+      topAnswerEl.style.display = "block";
+      topAnswerEl.innerHTML = "";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = title || "Top Answer";
+
+      const sourceTag = document.createElement("div");
+      sourceTag.className = "source";
+      sourceTag.textContent = source || "Answer";
+
+      const p = document.createElement("p");
+      p.textContent = text;
+
+      topAnswerEl.appendChild(sourceTag);
+      topAnswerEl.appendChild(h2);
+      topAnswerEl.appendChild(p);
+
+      if (url) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Open source";
+        topAnswerEl.appendChild(a);
+      }
+    }
+
+    async function searchWikipedia(query) {
+      const endpoint =
+        "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+        encodeURIComponent(query) +
+        "&utf8=1&format=json&origin=*";
+
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error("Wikipedia search failed");
+      const data = await res.json();
+
+      return (data.query?.search || []).slice(0, 6).map(item => ({
+        title: item.title,
+        description: item.snippet.replace(/<[^>]+>/g, ""),
+        url: "https://en.wikipedia.org/?curid=" + item.pageid,
+        source: "Wikipedia",
+        meta: "Search result"
+      }));
+    }
+
+    async function searchDuckDuckGo(query) {
+      const endpoint =
+        "https://api.duckduckgo.com/?q=" +
+        encodeURIComponent(query) +
+        "&format=json&no_html=1&skip_disambig=1&no_redirect=1";
+
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error("DuckDuckGo search failed");
+      const data = await res.json();
+
+      const results = [];
+
+      // Top abstract answer
+      if (data.AbstractText) {
+        renderTopAnswer(
+          data.Heading || "DuckDuckGo Answer",
+          data.AbstractText,
+          data.AbstractURL,
+          "DuckDuckGo"
+        );
+      }
+
+      // Related topics
+      if (Array.isArray(data.RelatedTopics)) {
+        for (const item of data.RelatedTopics) {
+          if (item.Text && item.FirstURL) {
+            results.push({
+              title: item.Text.split(" - ")[0] || "Related topic",
+              description: item.Text,
+              url: item.FirstURL,
+              source: "DuckDuckGo",
+              meta: "Related topic"
+            });
+          } else if (Array.isArray(item.Topics)) {
+            for (const sub of item.Topics) {
+              if (sub.Text && sub.FirstURL) {
+                results.push({
+                  title: sub.Text.split(" - ")[0] || "Related topic",
+                  description: sub.Text,
+                  url: sub.FirstURL,
+                  source: "DuckDuckGo",
+                  meta: "Related topic"
+                });
+              }
+            }
+          }
+          if (results.length >= 6) break;
+        }
+      }
+
+      return results.slice(0, 6);
+    }
+
+    async function doSearch() {
+      const query = queryInput.value.trim();
+      if (!query) {
+        statusEl.textContent = "Type something to search.";
+        return;
+      }
+
+      clearResults();
+      setLoading(true);
+
+      try {
+        const [wikiRes, ddgRes] = await Promise.allSettled([
+          searchWikipedia(query),
+          searchDuckDuckGo(query)
+        ]);
+
+        if (wikiRes.status === "fulfilled") {
+          if (wikiRes.value.length) {
+            wikiResultsEl.innerHTML = "";
+            wikiRes.value.forEach(item => wikiResultsEl.appendChild(createCard(item)));
+          } else {
+            wikiResultsEl.innerHTML = '<div class="muted">No Wikipedia results found.</div>';
+          }
+        } else {
+          wikiResultsEl.innerHTML = '<div class="muted">Wikipedia search error.</div>';
+        }
+
+        if (ddgRes.status === "fulfilled") {
+          if (ddgRes.value.length) {
+            ddgResultsEl.innerHTML = "";
+            ddgRes.value.forEach(item => ddgResultsEl.appendChild(createCard(item)));
+          } else {
+            ddgResultsEl.innerHTML = '<div class="muted">No DuckDuckGo related results found.</div>';
+          }
+        } else {
+          ddgResultsEl.innerHTML = '<div class="muted">DuckDuckGo search error.</div>';
+        }
+
+        statusEl.textContent = "Search completed.";
+      } catch (err) {
+        statusEl.textContent = "Search failed: " + err.message;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    searchBtn.addEventListener("click", doSearch);
+
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") doSearch();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      queryInput.value = "";
+      clearResults();
+      queryInput.focus();
+    });
+  </script>
+</body>
+</html>
