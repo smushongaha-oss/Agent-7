@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NETRUNNER // 2077 AI SEARCH AGENT</title>
+  <title>NETRUNNER 2077 — Your AI Friend</title>
   <style>
     :root {
       --bg: #05080f;
@@ -15,21 +15,22 @@
       --neon2: #ff2a6d;
       --neon3: #05ffa1;
       --border: #1a3a4a;
-      --glow: 0 0 12px rgba(0, 240, 255, 0.45);
-      --glow-pink: 0 0 14px rgba(255, 42, 109, 0.5);
+      --glow: 0 0 15px rgba(0, 240, 255, 0.4);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Segoe UI", "Courier New", monospace;
-      background: radial-gradient(ellipse at top, #0c1628 0%, #05080f 60%);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(ellipse at top, #0c1628 0%, #05080f 65%);
       color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    /* subtle scanline overlay */
+    /* Scanlines */
     body::before {
       content: "";
       position: fixed;
@@ -38,847 +39,434 @@
         0deg,
         transparent,
         transparent 2px,
-        rgba(0, 240, 255, 0.015) 2px,
-        rgba(0, 240, 255, 0.015) 4px
+        rgba(0, 240, 255, 0.018) 2px,
+        rgba(0, 240, 255, 0.018) 4px
       );
       pointer-events: none;
       z-index: 9999;
     }
 
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px 16px 40px;
-      position: relative;
-      z-index: 1;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 28px;
-      padding-top: 12px;
-    }
-
-    .header h1 {
-      font-size: clamp(1.6rem, 5vw, 2.6rem);
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, var(--neon), var(--neon3), var(--neon2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: var(--glow);
-      margin-bottom: 6px;
-    }
-
-    .header p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      letter-spacing: 1px;
-    }
-
-    .badge {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 4px 12px;
-      border: 1px solid var(--neon2);
-      color: var(--neon2);
-      font-size: 11px;
-      letter-spacing: 2px;
-      border-radius: 2px;
-      box-shadow: var(--glow-pink);
-    }
-
-    /* SEARCH + UPLOAD PANEL */
-    .panel {
-      background: rgba(10, 15, 26, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 18px;
-      margin-bottom: 22px;
-      box-shadow: var(--glow);
-      position: relative;
-    }
-
-    .panel::after {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--neon), transparent);
-    }
-
-    .row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: stretch;
-    }
-
-    input[type="text"] {
-      flex: 1;
-      min-width: 220px;
-      background: #050a12;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 14px 16px;
-      font-size: 15px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input[type="text"]:focus {
-      border-color: var(--neon);
-      box-shadow: 0 0 0 1px var(--neon), var(--glow);
-    }
-
-    button {
-      border: 1px solid transparent;
-      border-radius: 2px;
-      padding: 12px 18px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: 0.15s ease;
-      font-family: inherit;
-    }
-
-    button:hover { transform: translateY(-1px); filter: brightness(1.1); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-    .btn-primary {
-      background: var(--neon);
-      color: #001018;
-      box-shadow: var(--glow);
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--neon3);
-      border-color: var(--neon3);
-    }
-
-    .btn-danger {
-      background: transparent;
-      color: var(--neon2);
-      border-color: var(--neon2);
-    }
-
-    .status {
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--muted);
+    header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      background: rgba(10, 15, 26, 0.85);
+      backdrop-filter: blur(8px);
     }
 
-    .spinner {
-      display: none;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(0,240,255,0.2);
-      border-top-color: var(--neon);
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--neon), var(--neon3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      background: var(--neon3);
       border-radius: 50%;
-      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      margin-right: 8px;
+      box-shadow: 0 0 8px var(--neon3);
     }
 
-    .loading .spinner { display: inline-block; }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* UPLOAD ZONE */
-    .upload-zone {
-      margin-top: 16px;
-      border: 1px dashed var(--border);
-      border-radius: 4px;
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
       padding: 20px;
-      text-align: center;
-      transition: border-color 0.2s, background 0.2s;
-      cursor: pointer;
-      background: rgba(0, 240, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .upload-zone.dragover {
-      border-color: var(--neon);
-      background: rgba(0, 240, 255, 0.08);
+    .message {
+      max-width: 780px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      line-height: 1.55;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0e2a3a, #0a1f2e);
+      border: 1px solid var(--neon);
       box-shadow: var(--glow);
     }
 
-    .upload-zone p {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 6px;
+    .message.assistant {
+      align-self: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
     }
 
-    .upload-zone strong {
-      color: var(--neon);
+    .message .role {
+      font-size: 11px;
       letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      opacity: 0.7;
     }
 
-    #fileInput { display: none; }
+    .message.user .role { color: var(--neon); }
+    .message.assistant .role { color: var(--neon3); }
 
-    .file-list {
-      margin-top: 14px;
+    .message pre {
+      background: #050a12;
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+
+    .message code {
+      background: #050a12;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+
+    .input-area {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(10, 15, 26, 0.9);
+    }
+
+    .upload-bar {
       display: flex;
-      flex-wrap: wrap;
       gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .file-chip {
       background: #0a1220;
       border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 8px 12px;
+      padding: 5px 10px;
+      border-radius: 20px;
       font-size: 12px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      max-width: 100%;
+      gap: 6px;
     }
 
     .file-chip img {
-      width: 36px;
-      height: 36px;
+      width: 24px; height: 24px;
       object-fit: cover;
-      border-radius: 2px;
-      border: 1px solid var(--border);
+      border-radius: 4px;
     }
 
-    .file-chip .name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 160px;
-    }
-
-    .file-chip .remove {
+    .file-chip .x {
       color: var(--neon2);
       cursor: pointer;
       font-weight: bold;
-      margin-left: 4px;
     }
 
-    /* TOP ANSWER */
-    .top-answer {
-      background: linear-gradient(135deg, #0a1a2e, #0d0a1a);
-      border: 1px solid #1d4ed8;
-      border-left: 3px solid var(--neon);
-      border-radius: 2px;
-      padding: 18px;
-      margin-bottom: 22px;
-      box-shadow: var(--glow);
-      display: none;
+    .row {
+      display: flex;
+      gap: 10px;
     }
 
-    .top-answer h2 {
-      font-size: 1.1rem;
-      margin-bottom: 8px;
-      color: var(--neon);
-    }
-
-    .top-answer p {
-      line-height: 1.65;
-      margin: 8px 0;
-      white-space: pre-wrap;
-    }
-
-    .source {
-      display: inline-block;
+    textarea {
+      flex: 1;
       background: #050a12;
-      color: var(--neon);
       border: 1px solid var(--border);
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      letter-spacing: 1px;
-      margin-bottom: 10px;
+      border-radius: 10px;
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      min-height: 52px;
+      max-height: 140px;
+      outline: none;
     }
 
-    /* SECTIONS */
-    .section {
-      margin-top: 28px;
-    }
-
-    .section h2 {
-      font-size: 1rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--neon3);
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: rgba(13, 21, 38, 0.95);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 14px;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .card:hover {
+    textarea:focus {
       border-color: var(--neon);
-      box-shadow: var(--glow);
+      box-shadow: 0 0 0 1px var(--neon);
     }
 
-    .card h3 {
-      font-size: 1rem;
-      margin-bottom: 6px;
-    }
-
-    .card p {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #c8dce8;
-      margin-bottom: 8px;
-    }
-
-    .meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    a {
-      color: #7dd3fc;
-      text-decoration: none;
-    }
-    a:hover { text-decoration: underline; color: var(--neon); }
-
-    .footer {
-      margin-top: 40px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 0 22px;
+      font-weight: 700;
       letter-spacing: 1px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
     }
 
-    .muted { color: var(--muted); }
+    button:hover { filter: brightness(1.1); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .pill {
-      display: inline-block;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      margin: 4px 4px 0 0;
-      color: #a8c4d8;
-      background: #050a12;
+    .btn-send {
+      background: var(--neon);
+      color: #001018;
+      min-width: 100px;
     }
 
-    /* extracted text preview */
-    .extract-box {
-      margin-top: 16px;
-      background: #050a12;
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 12px;
-      max-height: 180px;
-      overflow: auto;
+    .btn-upload {
+      background: transparent;
+      color: var(--neon3);
+      border: 1px solid var(--neon3);
+      padding: 0 16px;
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--neon2);
+      border: 1px solid var(--neon2);
+      padding: 0 14px;
       font-size: 13px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      display: none;
     }
 
-    .extract-box.visible { display: block; }
-
-    @media (max-width: 600px) {
-      .row { flex-direction: column; }
-      button { width: 100%; }
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(0,0,0,0.2);
+      border-top-color: #001018;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
     }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .welcome {
+      text-align: center;
+      margin: auto;
+      max-width: 520px;
+      padding: 40px 20px;
+      opacity: 0.9;
+    }
+
+    .welcome h2 {
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, var(--neon), var(--neon3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .welcome p { color: var(--muted); line-height: 1.6; }
+
+    #fileInput { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>NETRUNNER // 2077</h1>
-      <p>AI Web Search • File Analysis • Multimodal Query Agent</p>
-      <div class="badge">CLIENT-SIDE • NO BACKEND • MAX FREE SOURCES</div>
+  <header>
+    <div class="logo">NETRUNNER 2077</div>
+    <div style="font-size:13px;color:var(--muted)">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Connecting…</span>
     </div>
+  </header>
 
-    <div class="panel">
-      <div class="row">
-        <input id="query" type="text" placeholder="Ask anything… or upload files then search with context" />
-        <button id="searchBtn" class="btn-primary">
-          <span class="spinner"></span> SEARCH
-        </button>
-        <button id="clearBtn" class="btn-danger">CLEAR</button>
-      </div>
-
-      <div class="upload-zone" id="uploadZone">
-        <strong>UPLOAD FILES / PHOTOS</strong>
-        <p>Drop images, PDF, TXT, MD, JSON, CSV, or click to select<br>
-        Supported: images • text • PDF (text extract) • common data files</p>
-        <input type="file" id="fileInput" multiple accept="image/*,.pdf,.txt,.md,.json,.csv,.log,.xml,.html,.js,.py,.css,.ts,.yaml,.yml" />
-      </div>
-
-      <div class="file-list" id="fileList"></div>
-      <div class="extract-box" id="extractBox"></div>
-
-      <div id="status" class="status">System ready. Awaiting input.</div>
-    </div>
-
-    <div id="topAnswer" class="top-answer"></div>
-
-    <div class="section">
-      <h2>// Wikipedia</h2>
-      <div id="wikiResults" class="grid"></div>
-    </div>
-
-    <div class="section">
-      <h2>// DuckDuckGo Instant + Related</h2>
-      <div id="ddgResults" class="grid"></div>
-    </div>
-
-    <div class="section">
-      <h2>// Uploaded Context Summary</h2>
-      <div id="fileSummary" class="grid"></div>
-    </div>
-
-    <div class="footer">
-      NETRUNNER 2077 • Pure static HTML • Free public APIs only<br>
-      Real unrestricted AI / full web scrape requires a backend — this is the maximum client-side version.
+  <div class="chat-container" id="chat">
+    <div class="welcome" id="welcome">
+      <h2>Hey, I'm your new friend.</h2>
+      <p>
+        Upload photos, PDFs, code, or any files.<br>
+        Ask me anything. I'll analyze it, search the web if needed,<br>
+        and talk to you like a real companion.
+      </p>
     </div>
   </div>
 
-  <!-- PDF.js for client-side PDF text extraction -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <div class="input-area">
+    <div class="upload-bar" id="fileBar"></div>
+    <div class="row">
+      <button class="btn-upload" id="uploadBtn">📎 FILES</button>
+      <textarea id="input" placeholder="Talk to me… or drop files" rows="1"></textarea>
+      <button class="btn-send" id="sendBtn">SEND</button>
+      <button class="btn-clear" id="clearBtn">CLEAR</button>
+    </div>
+    <input type="file" id="fileInput" multiple accept="image/*,.pdf,.txt,.md,.json,.csv,.log,.xml,.html,.js,.ts,.py,.css,.yaml,.yml,.sql" />
+  </div>
+
   <script>
-    // Configure PDF.js worker
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-
-    const queryInput = document.getElementById("query");
-    const searchBtn = document.getElementById("searchBtn");
+    const chatEl = document.getElementById("chat");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("sendBtn");
+    const uploadBtn = document.getElementById("uploadBtn");
     const clearBtn = document.getElementById("clearBtn");
-    const statusEl = document.getElementById("status");
-    const topAnswerEl = document.getElementById("topAnswer");
-    const wikiResultsEl = document.getElementById("wikiResults");
-    const ddgResultsEl = document.getElementById("ddgResults");
-    const fileListEl = document.getElementById("fileList");
-    const extractBox = document.getElementById("extractBox");
-    const fileSummaryEl = document.getElementById("fileSummary");
-    const uploadZone = document.getElementById("uploadZone");
     const fileInput = document.getElementById("fileInput");
+    const fileBar = document.getElementById("fileBar");
+    const welcome = document.getElementById("welcome");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
 
-    let uploadedFiles = []; // { name, type, size, text?, url?, isImage }
+    let files = [];
+    const sessionId = "user-" + Math.random().toString(36).slice(2, 10);
 
-    function setLoading(isLoading) {
-      if (isLoading) {
-        searchBtn.classList.add("loading");
-        searchBtn.disabled = true;
-        statusEl.textContent = "Scanning net… extracting data…";
-      } else {
-        searchBtn.classList.remove("loading");
-        searchBtn.disabled = false;
-      }
+    // Check backend
+    fetch("/api/status")
+      .then(r => r.json())
+      .then(d => {
+        statusText.textContent = `Online • ${d.model || "ready"}`;
+        statusDot.style.background = "#05ffa1";
+      })
+      .catch(() => {
+        statusText.textContent = "Backend offline";
+        statusDot.style.background = "#ff2a6d";
+      });
+
+    function addMessage(role, text) {
+      if (welcome) welcome.remove();
+
+      const div = document.createElement("div");
+      div.className = `message ${role}`;
+
+      const roleLabel = document.createElement("div");
+      roleLabel.className = "role";
+      roleLabel.textContent = role === "user" ? "You" : "NETRUNNER";
+
+      const content = document.createElement("div");
+      // Simple markdown-ish rendering
+      let html = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/```([\s\S]*?)```/g, "<pre>$1</pre>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+
+      content.innerHTML = html;
+
+      div.append(roleLabel, content);
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
     }
 
-    function clearResults() {
-      topAnswerEl.style.display = "none";
-      topAnswerEl.innerHTML = "";
-      wikiResultsEl.innerHTML = "";
-      ddgResultsEl.innerHTML = "";
-      fileSummaryEl.innerHTML = "";
-      statusEl.textContent = "System ready. Awaiting input.";
-    }
-
-    function createCard({ title, description, url, source, meta }) {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const sourceBadge = document.createElement("div");
-      sourceBadge.className = "source";
-      sourceBadge.textContent = source || "Result";
-
-      const h3 = document.createElement("h3");
-      const link = document.createElement("a");
-      link.href = url || "#";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = title || "Untitled";
-      h3.appendChild(link);
-
-      const metaEl = document.createElement("div");
-      metaEl.className = "meta";
-      metaEl.textContent = meta || "";
-
-      const p = document.createElement("p");
-      p.textContent = description || "";
-
-      card.appendChild(sourceBadge);
-      card.appendChild(h3);
-      if (meta) card.appendChild(metaEl);
-      if (description) card.appendChild(p);
-      return card;
-    }
-
-    function renderTopAnswer(title, text, url, source) {
-      if (!text) return;
-      topAnswerEl.style.display = "block";
-      topAnswerEl.innerHTML = "";
-
-      const sourceTag = document.createElement("div");
-      sourceTag.className = "source";
-      sourceTag.textContent = source || "Answer";
-
-      const h2 = document.createElement("h2");
-      h2.textContent = title || "Top Answer";
-
-      const p = document.createElement("p");
-      p.textContent = text;
-
-      topAnswerEl.appendChild(sourceTag);
-      topAnswerEl.appendChild(h2);
-      topAnswerEl.appendChild(p);
-
-      if (url) {
-        const a = document.createElement("a");
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = "→ Open source";
-        topAnswerEl.appendChild(document.createElement("br"));
-        topAnswerEl.appendChild(a);
-      }
-    }
-
-    // ========== FILE HANDLING ==========
-    function formatBytes(bytes) {
-      if (bytes < 1024) return bytes + " B";
-      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
-      return (bytes / 1048576).toFixed(1) + " MB";
-    }
-
-    function renderFileList() {
-      fileListEl.innerHTML = "";
-      extractBox.classList.remove("visible");
-      extractBox.textContent = "";
-
-      uploadedFiles.forEach((f, idx) => {
+    function renderFiles() {
+      fileBar.innerHTML = "";
+      files.forEach((f, i) => {
         const chip = document.createElement("div");
         chip.className = "file-chip";
 
-        if (f.isImage && f.url) {
+        if (f.type.startsWith("image/")) {
           const img = document.createElement("img");
-          img.src = f.url;
-          img.alt = f.name;
+          img.src = URL.createObjectURL(f);
           chip.appendChild(img);
         }
 
         const name = document.createElement("span");
-        name.className = "name";
-        name.textContent = f.name + " (" + formatBytes(f.size) + ")";
-        chip.appendChild(name);
+        name.textContent = f.name.length > 18 ? f.name.slice(0, 15) + "…" : f.name;
 
-        const remove = document.createElement("span");
-        remove.className = "remove";
-        remove.textContent = "×";
-        remove.onclick = (e) => {
-          e.stopPropagation();
-          if (f.url) URL.revokeObjectURL(f.url);
-          uploadedFiles.splice(idx, 1);
-          renderFileList();
-          updateExtractPreview();
+        const x = document.createElement("span");
+        x.className = "x";
+        x.textContent = "×";
+        x.onclick = () => {
+          files.splice(i, 1);
+          renderFiles();
         };
-        chip.appendChild(remove);
 
-        fileListEl.appendChild(chip);
-      });
-
-      updateExtractPreview();
-    }
-
-    function updateExtractPreview() {
-      const texts = uploadedFiles.filter(f => f.text).map(f => 
-        `── ${f.name} ──\n${f.text.slice(0, 4000)}${f.text.length > 4000 ? "\n…[truncated]" : ""}`
-      );
-      if (texts.length) {
-        extractBox.textContent = texts.join("\n\n");
-        extractBox.classList.add("visible");
-      } else {
-        extractBox.classList.remove("visible");
-        extractBox.textContent = "";
-      }
-    }
-
-    async function readTextFile(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsText(file);
+        chip.append(name, x);
+        fileBar.appendChild(chip);
       });
     }
 
-    async function extractPdfText(file) {
-      if (!window.pdfjsLib) return "[PDF.js not loaded – cannot extract text]";
-      try {
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = "";
-        const maxPages = Math.min(pdf.numPages, 30); // safety limit
-        for (let i = 1; i <= maxPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          const strings = content.items.map(item => item.str);
-          fullText += strings.join(" ") + "\n\n";
-        }
-        if (pdf.numPages > 30) fullText += "\n…[only first 30 pages extracted]";
-        return fullText.trim() || "[No extractable text found in PDF]";
-      } catch (err) {
-        return "[PDF extraction error: " + err.message + "]";
-      }
-    }
-
-    async function processFiles(fileList) {
-      for (const file of fileList) {
-        const entry = {
-          name: file.name,
-          type: file.type || "unknown",
-          size: file.size,
-          text: null,
-          url: null,
-          isImage: file.type.startsWith("image/")
-        };
-
-        if (entry.isImage) {
-          entry.url = URL.createObjectURL(file);
-          entry.text = `[Image file: ${file.name} | type: ${file.type} | size: ${formatBytes(file.size)}]`;
-        } else if (
-          file.type === "application/pdf" ||
-          file.name.toLowerCase().endsWith(".pdf")
-        ) {
-          statusEl.textContent = `Extracting text from PDF: ${file.name}…`;
-          entry.text = await extractPdfText(file);
-        } else if (
-          file.type.startsWith("text/") ||
-          /\.(txt|md|json|csv|log|xml|html|js|py|css|ts|yaml|yml)$/i.test(file.name)
-        ) {
-          try {
-            entry.text = await readTextFile(file);
-          } catch {
-            entry.text = "[Could not read as text]";
-          }
-        } else {
-          entry.text = `[Unsupported binary format for text extraction: ${file.name}. Metadata only.]`;
-        }
-
-        uploadedFiles.push(entry);
-      }
-      renderFileList();
-      statusEl.textContent = `Loaded ${uploadedFiles.length} file(s). Ready to search with context.`;
-    }
-
-    // Drag & drop + click
-    uploadZone.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files.length) processFiles([...e.target.files]);
+    uploadBtn.onclick = () => fileInput.click();
+    fileInput.onchange = e => {
+      files = [...files, ...Array.from(e.target.files)];
+      renderFiles();
       fileInput.value = "";
+    };
+
+    // Drag & drop on whole window
+    document.body.addEventListener("dragover", e => e.preventDefault());
+    document.body.addEventListener("drop", e => {
+      e.preventDefault();
+      if (e.dataTransfer.files.length) {
+        files = [...files, ...Array.from(e.dataTransfer.files)];
+        renderFiles();
+      }
     });
 
-    ["dragenter", "dragover"].forEach(evt => {
-      uploadZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        uploadZone.classList.add("dragover");
-      });
-    });
-    ["dragleave", "drop"].forEach(evt => {
-      uploadZone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        uploadZone.classList.remove("dragover");
-      });
-    });
-    uploadZone.addEventListener("drop", (e) => {
-      const files = [...e.dataTransfer.files];
-      if (files.length) processFiles(files);
-    });
+    async function send() {
+      const text = inputEl.value.trim();
+      if (!text && files.length === 0) return;
 
-    // ========== SEARCH ==========
-    async function searchWikipedia(query) {
-      const endpoint =
-        "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
-        encodeURIComponent(query) +
-        "&utf8=1&format=json&origin=*";
-      const res = await fetch(endpoint);
-      if (!res.ok) throw new Error("Wikipedia search failed");
-      const data = await res.json();
-      return (data.query?.search || []).slice(0, 8).map(item => ({
-        title: item.title,
-        description: (item.snippet || "").replace(/<[^>]+>/g, ""),
-        url: "https://en.wikipedia.org/?curid=" + item.pageid,
-        source: "Wikipedia",
-        meta: "Search result"
-      }));
-    }
+      addMessage("user", text || `[Uploaded ${files.length} file(s)]`);
+      inputEl.value = "";
+      inputEl.style.height = "auto";
 
-    async function searchDuckDuckGo(query) {
-      const endpoint =
-        "https://api.duckduckgo.com/?q=" +
-        encodeURIComponent(query) +
-        "&format=json&no_html=1&skip_disambig=1&no_redirect=1";
-      const res = await fetch(endpoint);
-      if (!res.ok) throw new Error("DuckDuckGo search failed");
-      const data = await res.json();
-      const results = [];
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = '<span class="spinner"></span>Thinking';
 
-      if (data.AbstractText) {
-        renderTopAnswer(
-          data.Heading || "DuckDuckGo Answer",
-          data.AbstractText,
-          data.AbstractURL,
-          "DuckDuckGo"
-        );
-      }
-
-      if (Array.isArray(data.RelatedTopics)) {
-        for (const item of data.RelatedTopics) {
-          if (item.Text && item.FirstURL) {
-            results.push({
-              title: item.Text.split(" - ")[0] || "Related",
-              description: item.Text,
-              url: item.FirstURL,
-              source: "DuckDuckGo",
-              meta: "Related topic"
-            });
-          } else if (Array.isArray(item.Topics)) {
-            for (const sub of item.Topics) {
-              if (sub.Text && sub.FirstURL) {
-                results.push({
-                  title: sub.Text.split(" - ")[0] || "Related",
-                  description: sub.Text,
-                  url: sub.FirstURL,
-                  source: "DuckDuckGo",
-                  meta: "Related topic"
-                });
-              }
-            }
-          }
-          if (results.length >= 8) break;
-        }
-      }
-      return results.slice(0, 8);
-    }
-
-    function buildContextQuery(userQuery) {
-      const texts = uploadedFiles
-        .filter(f => f.text && f.text.length > 20)
-        .map(f => f.text.slice(0, 1500));
-      if (!texts.length) return userQuery;
-
-      // Enrich query with extracted text so search engines get more signal
-      const contextSnippet = texts.join(" ").replace(/\s+/g, " ").slice(0, 400);
-      return userQuery + " " + contextSnippet;
-    }
-
-    function renderFileSummary() {
-      fileSummaryEl.innerHTML = "";
-      if (!uploadedFiles.length) {
-        fileSummaryEl.innerHTML = '<div class="muted">No files uploaded.</div>';
-        return;
-      }
-      uploadedFiles.forEach(f => {
-        const desc = f.text
-          ? f.text.slice(0, 280) + (f.text.length > 280 ? "…" : "")
-          : "No text content";
-        fileSummaryEl.appendChild(createCard({
-          title: f.name,
-          description: desc,
-          url: f.url || "#",
-          source: f.isImage ? "Image" : "File",
-          meta: `${f.type || "unknown"} • ${formatBytes(f.size)}`
-        }));
-      });
-    }
-
-    async function doSearch() {
-      const query = queryInput.value.trim();
-      if (!query && uploadedFiles.length === 0) {
-        statusEl.textContent = "Enter a query or upload files first.";
-        return;
-      }
-
-      clearResults();
-      setLoading(true);
-      renderFileSummary();
-
-      const searchQuery = buildContextQuery(query || "analyze uploaded content");
+      const form = new FormData();
+      form.append("query", text);
+      form.append("sessionId", sessionId);
+      files.forEach(f => form.append("files", f));
 
       try {
-        const [wikiRes, ddgRes] = await Promise.allSettled([
-          searchWikipedia(searchQuery),
-          searchDuckDuckGo(searchQuery)
-        ]);
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          body: form
+        });
+        const data = await res.json();
 
-        if (wikiRes.status === "fulfilled") {
-          if (wikiRes.value.length) {
-            wikiRes.value.forEach(item => wikiResultsEl.appendChild(createCard(item)));
-          } else {
-            wikiResultsEl.innerHTML = '<div class="muted">No Wikipedia results.</div>';
-          }
+        if (data.success) {
+          addMessage("assistant", data.reply);
         } else {
-          wikiResultsEl.innerHTML = '<div class="muted">Wikipedia error.</div>';
+          addMessage("assistant", "Error: " + (data.error || "Unknown failure"));
         }
-
-        if (ddgRes.status === "fulfilled") {
-          if (ddgRes.value.length) {
-            ddgRes.value.forEach(item => ddgResultsEl.appendChild(createCard(item)));
-          } else if (!topAnswerEl.style.display || topAnswerEl.style.display === "none") {
-            ddgResultsEl.innerHTML = '<div class="muted">No DuckDuckGo related results.</div>';
-          }
-        } else {
-          ddgResultsEl.innerHTML = '<div class="muted">DuckDuckGo error.</div>';
-        }
-
-        // If we have extracted text but no strong top answer, show a local summary
-        if (uploadedFiles.some(f => f.text) && topAnswerEl.style.display === "none") {
-          const combined = uploadedFiles
-            .filter(f => f.text)
-            .map(f => f.name + ":\n" + f.text.slice(0, 600))
-            .join("\n\n");
-          renderTopAnswer(
-            "Local File Context",
-            combined.slice(0, 1200) + (combined.length > 1200 ? "…" : ""),
-            null,
-            "Uploaded Files"
-          );
-        }
-
-        statusEl.textContent = "Scan complete. Data compiled.";
       } catch (err) {
-        statusEl.textContent = "Search failed: " + err.message;
-      } finally {
-        setLoading(false);
+        addMessage("assistant", "Connection failed. Is the server running?\n" + err.message);
       }
+
+      files = [];
+      renderFiles();
+      sendBtn.disabled = false;
+      sendBtn.textContent = "SEND";
     }
 
-    searchBtn.addEventListener("click", doSearch);
-    queryInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") doSearch();
+    sendBtn.onclick = send;
+
+    inputEl.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
     });
 
-    clearBtn.addEventListener("click", () => {
-      queryInput.value = "";
-      uploadedFiles.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
-      uploadedFiles = [];
-      renderFileList();
-      clearResults();
-      queryInput.focus();
+    // Auto-resize textarea
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + "px";
     });
+
+    clearBtn.onclick = async () => {
+      files = [];
+      renderFiles();
+      chatEl.innerHTML = "";
+      const w = document.createElement("div");
+      w.className = "welcome";
+      w.id = "welcome";
+      w.innerHTML = `<h2>Memory cleared.</h2><p>Fresh start, choom. What's next?</p>`;
+      chatEl.appendChild(w);
+
+      await fetch("/api/clear", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId })
+      });
+    };
   </script>
 </body>
 </html>
