@@ -3,275 +3,465 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Web Search Agent</title>
+  <title>NETRUNNER // 2077 AI SEARCH AGENT</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #111827;
-      --card: #1f2937;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --accent: #38bdf8;
-      --accent2: #22c55e;
-      --border: #334155;
-      --shadow: 0 10px 30px rgba(0,0,0,0.25);
+      --bg: #05080f;
+      --panel: #0a0f1a;
+      --card: #0d1526;
+      --text: #e0f7ff;
+      --muted: #7a9bb5;
+      --neon: #00f0ff;
+      --neon2: #ff2a6d;
+      --neon3: #05ffa1;
+      --border: #1a3a4a;
+      --glow: 0 0 12px rgba(0, 240, 255, 0.45);
+      --glow-pink: 0 0 14px rgba(255, 42, 109, 0.5);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: linear-gradient(180deg, #0f172a, #111827);
+      font-family: "Segoe UI", "Courier New", monospace;
+      background: radial-gradient(ellipse at top, #0c1628 0%, #05080f 60%);
       color: var(--text);
       min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* subtle scanline overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 240, 255, 0.015) 2px,
+        rgba(0, 240, 255, 0.015) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 24px;
+      padding: 20px 16px 40px;
+      position: relative;
+      z-index: 1;
     }
 
     .header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
+      padding-top: 12px;
     }
 
     .header h1 {
-      margin: 0 0 8px;
-      font-size: 2rem;
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--neon), var(--neon3), var(--neon2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: var(--glow);
+      margin-bottom: 6px;
     }
 
     .header p {
-      margin: 0;
       color: var(--muted);
+      font-size: 0.95rem;
+      letter-spacing: 1px;
     }
 
-    .search-box {
-      background: rgba(17, 24, 39, 0.9);
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border: 1px solid var(--neon2);
+      color: var(--neon2);
+      font-size: 11px;
+      letter-spacing: 2px;
+      border-radius: 2px;
+      box-shadow: var(--glow-pink);
+    }
+
+    /* SEARCH + UPLOAD PANEL */
+    .panel {
+      background: rgba(10, 15, 26, 0.92);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 4px;
       padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--glow);
+      position: relative;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon), transparent);
     }
 
     .row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
+      align-items: stretch;
     }
 
     input[type="text"] {
       flex: 1;
-      min-width: 260px;
-      background: #0b1220;
+      min-width: 220px;
+      background: #050a12;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 2px;
       padding: 14px 16px;
+      font-size: 15px;
+      font-family: inherit;
       outline: none;
-      font-size: 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input[type="text"]:focus {
-      border-color: var(--accent);
+      border-color: var(--neon);
+      box-shadow: 0 0 0 1px var(--neon), var(--glow);
     }
 
     button {
-      border: none;
-      border-radius: 12px;
-      padding: 14px 18px;
-      font-size: 15px;
-      cursor: pointer;
-      transition: 0.2s ease;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      padding: 12px 18px;
+      font-size: 13px;
       font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.15s ease;
+      font-family: inherit;
     }
 
-    button:hover {
-      transform: translateY(-1px);
-    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
     .btn-primary {
-      background: var(--accent);
-      color: #00111a;
+      background: var(--neon);
+      color: #001018;
+      box-shadow: var(--glow);
     }
 
     .btn-secondary {
-      background: var(--accent2);
-      color: #04110a;
+      background: transparent;
+      color: var(--neon3);
+      border-color: var(--neon3);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--neon2);
+      border-color: var(--neon2);
     }
 
     .status {
       margin-top: 12px;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
+    .spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0,240,255,0.2);
+      border-top-color: var(--neon);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .loading .spinner { display: inline-block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* UPLOAD ZONE */
+    .upload-zone {
+      margin-top: 16px;
+      border: 1px dashed var(--border);
+      border-radius: 4px;
+      padding: 20px;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+      background: rgba(0, 240, 255, 0.02);
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--neon);
+      background: rgba(0, 240, 255, 0.08);
+      box-shadow: var(--glow);
+    }
+
+    .upload-zone p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .upload-zone strong {
+      color: var(--neon);
+      letter-spacing: 1px;
+    }
+
+    #fileInput { display: none; }
+
+    .file-list {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .file-chip {
+      background: #0a1220;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 8px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .file-chip img {
+      width: 36px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .file-chip .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 160px;
+    }
+
+    .file-chip .remove {
+      color: var(--neon2);
+      cursor: pointer;
+      font-weight: bold;
+      margin-left: 4px;
+    }
+
+    /* TOP ANSWER */
     .top-answer {
-      background: linear-gradient(180deg, #172554, #0f172a);
+      background: linear-gradient(135deg, #0a1a2e, #0d0a1a);
       border: 1px solid #1d4ed8;
-      border-radius: 18px;
+      border-left: 3px solid var(--neon);
+      border-radius: 2px;
       padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      box-shadow: var(--glow);
+      display: none;
     }
 
     .top-answer h2 {
-      margin-top: 0;
-      font-size: 1.2rem;
-      margin-bottom: 10px;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--neon);
     }
 
     .top-answer p {
+      line-height: 1.65;
       margin: 8px 0;
-      line-height: 1.6;
+      white-space: pre-wrap;
     }
 
+    .source {
+      display: inline-block;
+      background: #050a12;
+      color: var(--neon);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    /* SECTIONS */
     .section {
-      margin-top: 24px;
+      margin-top: 28px;
     }
 
     .section h2 {
-      font-size: 1.2rem;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--neon3);
       margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
+      gap: 14px;
     }
 
     .card {
-      background: rgba(31, 41, 55, 0.95);
+      background: rgba(13, 21, 38, 0.95);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: var(--shadow);
+      border-radius: 2px;
+      padding: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--neon);
+      box-shadow: var(--glow);
     }
 
     .card h3 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
+      font-size: 1rem;
+      margin-bottom: 6px;
     }
 
     .card p {
-      margin: 0 0 10px;
-      color: var(--text);
+      font-size: 13.5px;
       line-height: 1.5;
+      color: #c8dce8;
+      margin-bottom: 8px;
     }
 
     .meta {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .source {
-      display: inline-block;
-      background: #0b1220;
-      color: var(--accent);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 999px;
       font-size: 12px;
-      margin-bottom: 10px;
+      color: var(--muted);
+      margin-bottom: 8px;
     }
 
     a {
       color: #7dd3fc;
       text-decoration: none;
     }
-
-    a:hover {
-      text-decoration: underline;
-    }
+    a:hover { text-decoration: underline; color: var(--neon); }
 
     .footer {
-      margin-top: 30px;
+      margin-top: 40px;
       text-align: center;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
+      letter-spacing: 1px;
     }
 
-    .spinner {
-      display: none;
-      width: 18px;
-      height: 18px;
-      border: 3px solid rgba(255,255,255,0.2);
-      border-top-color: white;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      vertical-align: middle;
-      margin-right: 8px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .loading .spinner {
-      display: inline-block;
-    }
-
-    .muted {
-      color: var(--muted);
-    }
+    .muted { color: var(--muted); }
 
     .pill {
       display: inline-block;
-      font-size: 12px;
-      padding: 4px 8px;
+      font-size: 11px;
+      padding: 3px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      margin-right: 6px;
-      margin-top: 6px;
-      color: #cbd5e1;
-      background: #0b1220;
+      margin: 4px 4px 0 0;
+      color: #a8c4d8;
+      background: #050a12;
+    }
+
+    /* extracted text preview */
+    .extract-box {
+      margin-top: 16px;
+      background: #050a12;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 12px;
+      max-height: 180px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .extract-box.visible { display: block; }
+
+    @media (max-width: 600px) {
+      .row { flex-direction: column; }
+      button { width: 100%; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>AI Web Search Agent</h1>
-      <p>Search the web, Wikipedia, and instant answers in one simple GitHub Pages app.</p>
+      <h1>NETRUNNER // 2077</h1>
+      <p>AI Web Search • File Analysis • Multimodal Query Agent</p>
+      <div class="badge">CLIENT-SIDE • NO BACKEND • MAX FREE SOURCES</div>
     </div>
 
-    <div class="search-box">
+    <div class="panel">
       <div class="row">
-        <input id="query" type="text" placeholder="Ask anything... for example: best Python AI agents" />
+        <input id="query" type="text" placeholder="Ask anything… or upload files then search with context" />
         <button id="searchBtn" class="btn-primary">
-          <span class="spinner"></span>
-          Search
+          <span class="spinner"></span> SEARCH
         </button>
-        <button id="clearBtn" class="btn-secondary">Clear</button>
+        <button id="clearBtn" class="btn-danger">CLEAR</button>
       </div>
-      <div id="status" class="status">Ready.</div>
+
+      <div class="upload-zone" id="uploadZone">
+        <strong>UPLOAD FILES / PHOTOS</strong>
+        <p>Drop images, PDF, TXT, MD, JSON, CSV, or click to select<br>
+        Supported: images • text • PDF (text extract) • common data files</p>
+        <input type="file" id="fileInput" multiple accept="image/*,.pdf,.txt,.md,.json,.csv,.log,.xml,.html,.js,.py,.css,.ts,.yaml,.yml" />
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+      <div class="extract-box" id="extractBox"></div>
+
+      <div id="status" class="status">System ready. Awaiting input.</div>
     </div>
 
-    <div id="topAnswer" class="top-answer" style="display:none;"></div>
+    <div id="topAnswer" class="top-answer"></div>
 
     <div class="section">
-      <h2>Wikipedia Results</h2>
+      <h2>// Wikipedia</h2>
       <div id="wikiResults" class="grid"></div>
     </div>
 
     <div class="section">
-      <h2>DuckDuckGo Instant Answers</h2>
+      <h2>// DuckDuckGo Instant + Related</h2>
       <div id="ddgResults" class="grid"></div>
     </div>
 
+    <div class="section">
+      <h2>// Uploaded Context Summary</h2>
+      <div id="fileSummary" class="grid"></div>
+    </div>
+
     <div class="footer">
-      Built for GitHub Pages • No backend required
+      NETRUNNER 2077 • Pure static HTML • Free public APIs only<br>
+      Real unrestricted AI / full web scrape requires a backend — this is the maximum client-side version.
     </div>
   </div>
 
+  <!-- PDF.js for client-side PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
     const queryInput = document.getElementById("query");
     const searchBtn = document.getElementById("searchBtn");
     const clearBtn = document.getElementById("clearBtn");
@@ -279,12 +469,19 @@
     const topAnswerEl = document.getElementById("topAnswer");
     const wikiResultsEl = document.getElementById("wikiResults");
     const ddgResultsEl = document.getElementById("ddgResults");
+    const fileListEl = document.getElementById("fileList");
+    const extractBox = document.getElementById("extractBox");
+    const fileSummaryEl = document.getElementById("fileSummary");
+    const uploadZone = document.getElementById("uploadZone");
+    const fileInput = document.getElementById("fileInput");
+
+    let uploadedFiles = []; // { name, type, size, text?, url?, isImage }
 
     function setLoading(isLoading) {
       if (isLoading) {
         searchBtn.classList.add("loading");
         searchBtn.disabled = true;
-        statusEl.textContent = "Searching...";
+        statusEl.textContent = "Scanning net… extracting data…";
       } else {
         searchBtn.classList.remove("loading");
         searchBtn.disabled = false;
@@ -296,11 +493,8 @@
       topAnswerEl.innerHTML = "";
       wikiResultsEl.innerHTML = "";
       ddgResultsEl.innerHTML = "";
-      statusEl.textContent = "Ready.";
-    }
-
-    function escapeText(text) {
-      return (text || "").toString();
+      fileSummaryEl.innerHTML = "";
+      statusEl.textContent = "System ready. Awaiting input.";
     }
 
     function createCard({ title, description, url, source, meta }) {
@@ -330,22 +524,20 @@
       card.appendChild(h3);
       if (meta) card.appendChild(metaEl);
       if (description) card.appendChild(p);
-
       return card;
     }
 
     function renderTopAnswer(title, text, url, source) {
       if (!text) return;
-
       topAnswerEl.style.display = "block";
       topAnswerEl.innerHTML = "";
-
-      const h2 = document.createElement("h2");
-      h2.textContent = title || "Top Answer";
 
       const sourceTag = document.createElement("div");
       sourceTag.className = "source";
       sourceTag.textContent = source || "Answer";
+
+      const h2 = document.createElement("h2");
+      h2.textContent = title || "Top Answer";
 
       const p = document.createElement("p");
       p.textContent = text;
@@ -359,24 +551,175 @@
         a.href = url;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.textContent = "Open source";
+        a.textContent = "→ Open source";
+        topAnswerEl.appendChild(document.createElement("br"));
         topAnswerEl.appendChild(a);
       }
     }
 
+    // ========== FILE HANDLING ==========
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(1) + " MB";
+    }
+
+    function renderFileList() {
+      fileListEl.innerHTML = "";
+      extractBox.classList.remove("visible");
+      extractBox.textContent = "";
+
+      uploadedFiles.forEach((f, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "file-chip";
+
+        if (f.isImage && f.url) {
+          const img = document.createElement("img");
+          img.src = f.url;
+          img.alt = f.name;
+          chip.appendChild(img);
+        }
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = f.name + " (" + formatBytes(f.size) + ")";
+        chip.appendChild(name);
+
+        const remove = document.createElement("span");
+        remove.className = "remove";
+        remove.textContent = "×";
+        remove.onclick = (e) => {
+          e.stopPropagation();
+          if (f.url) URL.revokeObjectURL(f.url);
+          uploadedFiles.splice(idx, 1);
+          renderFileList();
+          updateExtractPreview();
+        };
+        chip.appendChild(remove);
+
+        fileListEl.appendChild(chip);
+      });
+
+      updateExtractPreview();
+    }
+
+    function updateExtractPreview() {
+      const texts = uploadedFiles.filter(f => f.text).map(f => 
+        `── ${f.name} ──\n${f.text.slice(0, 4000)}${f.text.length > 4000 ? "\n…[truncated]" : ""}`
+      );
+      if (texts.length) {
+        extractBox.textContent = texts.join("\n\n");
+        extractBox.classList.add("visible");
+      } else {
+        extractBox.classList.remove("visible");
+        extractBox.textContent = "";
+      }
+    }
+
+    async function readTextFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsText(file);
+      });
+    }
+
+    async function extractPdfText(file) {
+      if (!window.pdfjsLib) return "[PDF.js not loaded – cannot extract text]";
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = "";
+        const maxPages = Math.min(pdf.numPages, 30); // safety limit
+        for (let i = 1; i <= maxPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const strings = content.items.map(item => item.str);
+          fullText += strings.join(" ") + "\n\n";
+        }
+        if (pdf.numPages > 30) fullText += "\n…[only first 30 pages extracted]";
+        return fullText.trim() || "[No extractable text found in PDF]";
+      } catch (err) {
+        return "[PDF extraction error: " + err.message + "]";
+      }
+    }
+
+    async function processFiles(fileList) {
+      for (const file of fileList) {
+        const entry = {
+          name: file.name,
+          type: file.type || "unknown",
+          size: file.size,
+          text: null,
+          url: null,
+          isImage: file.type.startsWith("image/")
+        };
+
+        if (entry.isImage) {
+          entry.url = URL.createObjectURL(file);
+          entry.text = `[Image file: ${file.name} | type: ${file.type} | size: ${formatBytes(file.size)}]`;
+        } else if (
+          file.type === "application/pdf" ||
+          file.name.toLowerCase().endsWith(".pdf")
+        ) {
+          statusEl.textContent = `Extracting text from PDF: ${file.name}…`;
+          entry.text = await extractPdfText(file);
+        } else if (
+          file.type.startsWith("text/") ||
+          /\.(txt|md|json|csv|log|xml|html|js|py|css|ts|yaml|yml)$/i.test(file.name)
+        ) {
+          try {
+            entry.text = await readTextFile(file);
+          } catch {
+            entry.text = "[Could not read as text]";
+          }
+        } else {
+          entry.text = `[Unsupported binary format for text extraction: ${file.name}. Metadata only.]`;
+        }
+
+        uploadedFiles.push(entry);
+      }
+      renderFileList();
+      statusEl.textContent = `Loaded ${uploadedFiles.length} file(s). Ready to search with context.`;
+    }
+
+    // Drag & drop + click
+    uploadZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length) processFiles([...e.target.files]);
+      fileInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(evt => {
+      uploadZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach(evt => {
+      uploadZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("dragover");
+      });
+    });
+    uploadZone.addEventListener("drop", (e) => {
+      const files = [...e.dataTransfer.files];
+      if (files.length) processFiles(files);
+    });
+
+    // ========== SEARCH ==========
     async function searchWikipedia(query) {
       const endpoint =
         "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
         encodeURIComponent(query) +
         "&utf8=1&format=json&origin=*";
-
       const res = await fetch(endpoint);
       if (!res.ok) throw new Error("Wikipedia search failed");
       const data = await res.json();
-
-      return (data.query?.search || []).slice(0, 6).map(item => ({
+      return (data.query?.search || []).slice(0, 8).map(item => ({
         title: item.title,
-        description: item.snippet.replace(/<[^>]+>/g, ""),
+        description: (item.snippet || "").replace(/<[^>]+>/g, ""),
         url: "https://en.wikipedia.org/?curid=" + item.pageid,
         source: "Wikipedia",
         meta: "Search result"
@@ -388,14 +731,11 @@
         "https://api.duckduckgo.com/?q=" +
         encodeURIComponent(query) +
         "&format=json&no_html=1&skip_disambig=1&no_redirect=1";
-
       const res = await fetch(endpoint);
       if (!res.ok) throw new Error("DuckDuckGo search failed");
       const data = await res.json();
-
       const results = [];
 
-      // Top abstract answer
       if (data.AbstractText) {
         renderTopAnswer(
           data.Heading || "DuckDuckGo Answer",
@@ -405,12 +745,11 @@
         );
       }
 
-      // Related topics
       if (Array.isArray(data.RelatedTopics)) {
         for (const item of data.RelatedTopics) {
           if (item.Text && item.FirstURL) {
             results.push({
-              title: item.Text.split(" - ")[0] || "Related topic",
+              title: item.Text.split(" - ")[0] || "Related",
               description: item.Text,
               url: item.FirstURL,
               source: "DuckDuckGo",
@@ -420,7 +759,7 @@
             for (const sub of item.Topics) {
               if (sub.Text && sub.FirstURL) {
                 results.push({
-                  title: sub.Text.split(" - ")[0] || "Related topic",
+                  title: sub.Text.split(" - ")[0] || "Related",
                   description: sub.Text,
                   url: sub.FirstURL,
                   source: "DuckDuckGo",
@@ -429,52 +768,97 @@
               }
             }
           }
-          if (results.length >= 6) break;
+          if (results.length >= 8) break;
         }
       }
+      return results.slice(0, 8);
+    }
 
-      return results.slice(0, 6);
+    function buildContextQuery(userQuery) {
+      const texts = uploadedFiles
+        .filter(f => f.text && f.text.length > 20)
+        .map(f => f.text.slice(0, 1500));
+      if (!texts.length) return userQuery;
+
+      // Enrich query with extracted text so search engines get more signal
+      const contextSnippet = texts.join(" ").replace(/\s+/g, " ").slice(0, 400);
+      return userQuery + " " + contextSnippet;
+    }
+
+    function renderFileSummary() {
+      fileSummaryEl.innerHTML = "";
+      if (!uploadedFiles.length) {
+        fileSummaryEl.innerHTML = '<div class="muted">No files uploaded.</div>';
+        return;
+      }
+      uploadedFiles.forEach(f => {
+        const desc = f.text
+          ? f.text.slice(0, 280) + (f.text.length > 280 ? "…" : "")
+          : "No text content";
+        fileSummaryEl.appendChild(createCard({
+          title: f.name,
+          description: desc,
+          url: f.url || "#",
+          source: f.isImage ? "Image" : "File",
+          meta: `${f.type || "unknown"} • ${formatBytes(f.size)}`
+        }));
+      });
     }
 
     async function doSearch() {
       const query = queryInput.value.trim();
-      if (!query) {
-        statusEl.textContent = "Type something to search.";
+      if (!query && uploadedFiles.length === 0) {
+        statusEl.textContent = "Enter a query or upload files first.";
         return;
       }
 
       clearResults();
       setLoading(true);
+      renderFileSummary();
+
+      const searchQuery = buildContextQuery(query || "analyze uploaded content");
 
       try {
         const [wikiRes, ddgRes] = await Promise.allSettled([
-          searchWikipedia(query),
-          searchDuckDuckGo(query)
+          searchWikipedia(searchQuery),
+          searchDuckDuckGo(searchQuery)
         ]);
 
         if (wikiRes.status === "fulfilled") {
           if (wikiRes.value.length) {
-            wikiResultsEl.innerHTML = "";
             wikiRes.value.forEach(item => wikiResultsEl.appendChild(createCard(item)));
           } else {
-            wikiResultsEl.innerHTML = '<div class="muted">No Wikipedia results found.</div>';
+            wikiResultsEl.innerHTML = '<div class="muted">No Wikipedia results.</div>';
           }
         } else {
-          wikiResultsEl.innerHTML = '<div class="muted">Wikipedia search error.</div>';
+          wikiResultsEl.innerHTML = '<div class="muted">Wikipedia error.</div>';
         }
 
         if (ddgRes.status === "fulfilled") {
           if (ddgRes.value.length) {
-            ddgResultsEl.innerHTML = "";
             ddgRes.value.forEach(item => ddgResultsEl.appendChild(createCard(item)));
-          } else {
-            ddgResultsEl.innerHTML = '<div class="muted">No DuckDuckGo related results found.</div>';
+          } else if (!topAnswerEl.style.display || topAnswerEl.style.display === "none") {
+            ddgResultsEl.innerHTML = '<div class="muted">No DuckDuckGo related results.</div>';
           }
         } else {
-          ddgResultsEl.innerHTML = '<div class="muted">DuckDuckGo search error.</div>';
+          ddgResultsEl.innerHTML = '<div class="muted">DuckDuckGo error.</div>';
         }
 
-        statusEl.textContent = "Search completed.";
+        // If we have extracted text but no strong top answer, show a local summary
+        if (uploadedFiles.some(f => f.text) && topAnswerEl.style.display === "none") {
+          const combined = uploadedFiles
+            .filter(f => f.text)
+            .map(f => f.name + ":\n" + f.text.slice(0, 600))
+            .join("\n\n");
+          renderTopAnswer(
+            "Local File Context",
+            combined.slice(0, 1200) + (combined.length > 1200 ? "…" : ""),
+            null,
+            "Uploaded Files"
+          );
+        }
+
+        statusEl.textContent = "Scan complete. Data compiled.";
       } catch (err) {
         statusEl.textContent = "Search failed: " + err.message;
       } finally {
@@ -483,13 +867,15 @@
     }
 
     searchBtn.addEventListener("click", doSearch);
-
     queryInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") doSearch();
     });
 
     clearBtn.addEventListener("click", () => {
       queryInput.value = "";
+      uploadedFiles.forEach(f => { if (f.url) URL.revokeObjectURL(f.url); });
+      uploadedFiles = [];
+      renderFileList();
       clearResults();
       queryInput.focus();
     });
