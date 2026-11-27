@@ -1,195 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Agent 77</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 7</title>
 <style>
-:root{
-  --bg:#f3f8fb;--panel:#ffffff;--card:#ffffff;--text:#0b1a24;--muted:#52707f;
-  --neon:#007c8a;--neon3:#008a5a;--neon2:#c4154f;--border:#c4d8e2;--usr:#dff4f8;--input:#eef5f8;--onneon:#ffffff;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#05080f;--panel:#0a0f1a;--card:#0d1526;--text:#e0f7ff;--muted:#7a9bb5;
-  --neon:#00f0ff;--neon3:#05ffa1;--neon2:#ff2a6d;--border:#1a3a4a;--usr:#0e2a3a;--input:#050a12;--onneon:#001018;color-scheme:dark;}}
-:root[data-theme="dark"]{
-  --bg:#05080f;--panel:#0a0f1a;--card:#0d1526;--text:#e0f7ff;--muted:#7a9bb5;
-  --neon:#00f0ff;--neon3:#05ffa1;--neon2:#ff2a6d;--border:#1a3a4a;--usr:#0e2a3a;--input:#050a12;--onneon:#001018;color-scheme:dark;}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:10}
-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--panel)}
-.logo{font-size:1.05rem;font-weight:700;letter-spacing:2px;color:var(--neon)}
-.sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--neon3);box-shadow:0 0 8px var(--neon3)}
-.dot.off{background:var(--neon2);box-shadow:0 0 8px var(--neon2)}
-#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.msg{max-width:92%;padding:11px 14px;border-radius:14px;line-height:1.5;font-size:15px;overflow-wrap:anywhere}
-.msg.user{align-self:flex-end;background:var(--usr);border:1px solid var(--neon)}
-.msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--border)}
-.role{font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;opacity:.8}
-.user .role{color:var(--neon)}.bot .role{color:var(--neon3)}
-.msg pre{background:var(--input);padding:9px;border-radius:6px;overflow-x:auto;margin:6px 0;font-size:12.5px}
-.msg code{background:var(--input);padding:1px 5px;border-radius:3px;font-size:.9em}
-.welcome{margin:auto;text-align:center;max-width:420px;padding:30px 12px}
-.welcome h2{color:var(--neon);font-size:1.5rem;margin-bottom:10px}
-.welcome p{color:var(--muted);line-height:1.6}
-.note{font-size:12px;color:var(--neon2);text-align:center;padding:2px 14px}
-footer{padding:10px 12px 12px;border-top:1px solid var(--border);background:var(--panel)}
-#chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.chip{background:var(--input);border:1px solid var(--border);padding:4px 10px;border-radius:20px;font-size:12px;display:flex;gap:6px;align-items:center}
-.chip b{color:var(--neon2);cursor:pointer;padding:0 2px}
-.row{display:flex;gap:8px;align-items:flex-end}
-textarea{flex:1;background:var(--input);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px;font-family:inherit;resize:none;min-height:46px;max-height:130px;outline:none}
-textarea:focus{border-color:var(--neon)}
-button{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:12px;height:46px;min-width:46px;padding:0 12px;font-size:18px;cursor:pointer;font-family:inherit}
-button:disabled{opacity:.5}
-#send{background:var(--neon);color:var(--onneon);border-color:var(--neon);font-weight:700;font-size:13px;letter-spacing:1px;min-width:68px}
-#mic.on{background:#fbbf24;color:#000}
-#clear{font-size:12px;color:var(--neon2);border-color:var(--neon2);min-width:auto}
+  body{font-family:sans-serif;text-align:center;padding:40px 20px}
+  .btn{display:block;background:#D97757;color:#fff;padding:18px;border-radius:12px;
+       font-size:18px;font-weight:bold;text-decoration:none;margin:15px 0}
+  .small{color:#666;font-size:14px}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">AGENT 77</div>
-  <div class="sub"><span class="dot off" id="dot"></span><span id="status">Connecting…</span></div>
-</header>
-<div id="chat"></div>
-<div class="note" id="note"></div>
-<footer>
-  <div id="chips"></div>
-  <div class="row">
-    <button id="attach" title="Attach photo or text file" aria-label="Attach">📎</button>
-    <button id="mic" title="Voice input" aria-label="Voice" hidden>🎤</button>
-    <textarea id="input" rows="1" placeholder="Ask me anything…" enterkeyhint="send"></textarea>
-    <button id="send">SEND</button>
-  </div>
-  <input type="file" id="file" multiple hidden>
-</footer>
+
+<h2>Agent 7</h2>
+<p id="msg">Opening Claude...</p>
+
+<a class="btn" id="openBtn" href="https://claude.ai/new" target="_blank" rel="noopener">
+  Open in Claude →
+</a>
+
+<a class="btn" style="background:#111" href="https://smushongaha-oss.github.io/Agent-7/" target="_blank">
+  Open in Safari / Chrome →
+</a>
+
+<p class="small" id="help"></p>
 
 <script>
-const $ = id => document.getElementById(id);
-const chat = $("chat"), input = $("input"), sendBtn = $("send"), note = $("note");
-const RULES = "You are Agent 77, a warm, sharp, loyal AI friend with a light cyberpunk flavor. You may call the user “choom” occasionally, never overdo it. Be genuinely helpful, honest and concise; answer the question directly. You can look at photos and text files the user attaches. Use simple markdown only: **bold**, `inline code`, fenced code blocks, and plain “- ” lists. Remember the conversation so far. Reply in the language the user writes in.";
-const KEY = "nr_mobile_v1", MAX_TURNS = 30;
+// Your real Agent-7 link
+const REAL_URL = "https://smushongaha-oss.github.io/Agent-7/";
+const CLAUDE_URL = "https://claude.ai/new";
 
-let turns = [], pending = [], sample = null, imgLimits = null, ctl = null, busy = false;
-try { turns = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { turns = []; }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(turns.slice(-MAX_TURNS))); } catch (e) {} }
+const ua = navigator.userAgent.toLowerCase();
+const isInApp = ua.includes("whatsapp") || ua.includes("instagram") || ua.includes("fbav") || ua.includes("fban") || ua.includes("line") || ua.includes("micromessenger");
 
-function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-function fmt(t){
-  return esc(t).replace(/```(?:\w+)?\n?([\s\S]*?)```/g,"<pre>$1</pre>").replace(/`([^`\n]+)`/g,"<code>$1</code>")
-    .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>").replace(/<\/pre><br>/g,"</pre>");
-}
-function bubble(role, text){
-  const w = chat.querySelector(".welcome"); if (w) w.remove();
-  const d = document.createElement("div"); d.className = "msg " + role;
-  const r = document.createElement("div"); r.className = "role"; r.textContent = role === "user" ? "You" : "Agent 77";
-  const c = document.createElement("div"); c.innerHTML = fmt(text);
-  d.append(r, c); chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
-  return c;
-}
-function welcome(msg){
-  chat.innerHTML = "";
-  const w = document.createElement("div"); w.className = "welcome";
-  const h = document.createElement("h2"); h.textContent = msg || "Hey, I’m Agent 77.";
-  const p = document.createElement("p"); p.textContent = "Ask me anything, send a photo, or tap the mic. Ready when you are, choom.";
-  w.append(h, p); chat.appendChild(w);
-}
-function renderChips(){
-  const box = $("chips"); box.innerHTML = "";
-  pending.forEach((f,i) => {
-    const c = document.createElement("div"); c.className = "chip";
-    const n = document.createElement("span"); n.textContent = f.name.length > 18 ? f.name.slice(0,16) + "…" : f.name;
-    const x = document.createElement("b"); x.textContent = "×"; x.onclick = () => { pending.splice(i,1); renderChips(); };
-    c.append(n, x); box.appendChild(c);
-  });
+if (isInApp) {
+  document.getElementById("msg").innerHTML = "You're in WhatsApp / Instagram browser.<br>Claude won't work here. Tap below:";
+  document.getElementById("help").innerHTML = "iPhone: Tap <b>•••</b> or Share → <b>Open in Safari</b><br>Android: Tap <b>⋮</b> → <b>Open in Chrome</b>";
+} else {
+  // Normal browser - go straight to Claude
+  window.location.href = CLAUDE_URL;
 }
 
-// Restore history
-if (turns.length) turns.forEach(t => bubble(t.role === "user" ? "user" : "bot", t.content)); else welcome();
-
-// Files
-$("attach").onclick = () => $("file").click();
-$("file").onchange = e => { pending = pending.concat([...e.target.files]).slice(0, 5); renderChips(); e.target.value = ""; };
-
-// Auto-grow
-input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight,130) + "px"; });
-input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover:hover)").matches) { e.preventDefault(); send(); } });
-
-// Clear
-const clearBtn = document.createElement("button"); clearBtn.id = "clear"; clearBtn.textContent = "CLEAR";
-document.querySelector(".row").appendChild(clearBtn);
-clearBtn.onclick = () => { if (busy) ctl && ctl.abort(); turns = []; pending = []; renderChips(); save(); welcome("Memory cleared."); note.textContent = ""; };
-
-const isImg = f => /^image\/(jpeg|png|webp|gif)$/.test(f.type);
-const isText = f => f.type.startsWith("text/") || /\.(txt|md|json|csv|log|xml|html|js|ts|py|css|ya?ml|sql)$/i.test(f.name);
-
-async function send(){
-  if (busy) { ctl && ctl.abort(); return; }
-  const text = input.value.trim();
-  if (!text && !pending.length) return;
-  if (!sample) { note.textContent = "Claude isn’t available in this view. Open the link in the Claude app or claude.ai."; return; }
-
-  const files = pending; pending = []; renderChips();
-  const imgs = [], skipped = [], names = [];
-  let prompt = text || "Please take a look at what I attached.";
-  for (const f of files) {
-    if (isImg(f) && imgLimits) { imgs.push(f); names.push(f.name); }
-    else if (isText(f)) { prompt += "\n\nFile “" + f.name + "”:\n" + (await f.text()).slice(0, 100000); names.push(f.name); }
-    else skipped.push(f.name);
+// Button always tries to break out of webview
+document.getElementById("openBtn").addEventListener("click", function(e){
+  // Try Claude app deep link first on mobile
+  if (/iphone|ipad|android/.test(ua)) {
+    window.location.href = "https://claude.ai/new";
   }
-  const shown = (names.length ? "📎 " + names.join(", ") + "\n" : "") + (text || "");
-  bubble("user", shown.trim());
-  input.value = ""; input.style.height = "auto";
-  note.textContent = skipped.length ? "Skipped (unsupported): " + skipped.join(", ") : "";
-
-  turns.push({ role: "user", content: (names.length ? "[Attached: " + names.join(", ") + "] " : "") + prompt });
-  const out = bubble("bot", "…");
-  busy = true; sendBtn.textContent = "STOP"; ctl = new AbortController();
-  try {
-    const history = turns.slice(-MAX_TURNS);
-    const opts = { cache: false, signal: ctl.signal, onText: ({text}) => { out.innerHTML = fmt(text); chat.scrollTop = chat.scrollHeight; } };
-    if (imgs.length) opts.images = imgs;
-    const r = await sample([{ role: "user", content: RULES }, ...history], opts);
-    turns.push({ role: "assistant", content: r.text }); save();
-    if (r.truncated) note.textContent = "Cut short. Ask me to continue.";
-  } catch (e) {
-    const code = e && e.code;
-    if (e && e.text) { out.innerHTML = fmt(e.text); turns.push({ role: "assistant", content: e.text }); save(); }
-    else { out.textContent = code === "cancelled" ? "(stopped)" : "Signal lost. Try again."; if (code === "cancelled") turns.pop(); }
-    const msgs = { not_granted:"You declined Claude access. Reload the page to allow it.", rate_limited:"Too fast, or usage limit reached. Try again in a bit.",
-      session_expired:"Please sign in to Claude again.", image_rejected:"That image couldn’t be used. Try another.", upstream_error:"Connection hiccup. Try again." };
-    if (code !== "cancelled") note.textContent = msgs[code] || "Something went wrong. Try again.";
-  } finally { busy = false; sendBtn.textContent = "SEND"; ctl = null; }
-}
-sendBtn.onclick = send;
-
-// Voice (only where available)
-(async () => {
-  try {
-    const d = await claude.use("dictation");
-    if (!d) return;
-    const mic = $("mic"); mic.hidden = false;
-    d.onFinal(({text}) => { input.value = (input.value + " " + text).trim(); input.dispatchEvent(new Event("input")); });
-    d.onState(({state}) => mic.classList.toggle("on", state === "listening"));
-    mic.onclick = () => { (mic.classList.contains("on") ? d.stop() : d.start()).catch(() => {}); };
-  } catch (e) {}
-})();
-
-// Connect to Claude
-(async () => {
-  try {
-    sample = await claude.use("sample");
-    if (sample) { imgLimits = (await sample.limits().catch(() => null) || {}).images || null; }
-  } catch (e) { sample = null; }
-  $("dot").classList.toggle("off", !sample);
-  $("status").textContent = sample ? "Online • Memory on this device" : "Open inside Claude";
-})();
+});
 </script>
+
 </body>
 </html>
